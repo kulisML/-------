@@ -1,4 +1,4 @@
-import type { AdminSummary, Participant, ParticipantStatus, RegistrationPayload } from "./types";
+import type { AdminSummary, Participant, ParticipantStatus, RegistrationPayload, SoloParticipant, TeamNode, VenueZone } from "./types";
 
 export async function registerParticipant(payload: RegistrationPayload) {
   const response = await fetch("/api/participants", {
@@ -48,4 +48,23 @@ export async function updateParticipantStatus(id: string, status: ParticipantSta
 
   if (!response.ok) throw new Error("Could not update status");
   return response.json();
+}
+
+export async function getVenueZones(): Promise<VenueZone[]> {
+  const response = await fetch("/api/venue");
+  if (!response.ok) throw new Error("Could not load venue zones");
+  return response.json();
+}
+
+export async function getTeamNetwork(): Promise<{ teams: TeamNode[]; soloParticipants: SoloParticipant[] }> {
+  const response = await fetch("/api/teams");
+  if (!response.ok) throw new Error("Could not load teams");
+  return response.json();
+}
+
+export async function getProfileParticipant(): Promise<Participant | null> {
+  const response = await fetch("/api/participants");
+  if (!response.ok) throw new Error("Could not load profile data");
+  const participants = await response.json();
+  return participants[0] ?? null;
 }

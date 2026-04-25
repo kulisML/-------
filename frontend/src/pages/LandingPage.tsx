@@ -19,8 +19,11 @@ export function LandingPage() {
           <small>2027</small>
         </a>
         <div className="navlinks">
+          <a href="#venue">Карта</a>
+          <a href="#teams">Команды</a>
           <a href="#participants">Участники</a>
           <a href="#tournament">Турнир</a>
+          <a href="#profile">Кабинет</a>
           <a href="#admin">Админка</a>
         </div>
       </nav>
@@ -41,7 +44,8 @@ export function LandingPage() {
           </motion.p>
           <motion.div className="hero-actions" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }}>
             <a className="button primary" href="#register">Зарегистрироваться</a>
-            <a className="button ghost" href="#tournament">Турнирная таблица</a>
+            <a className="button ghost" href="#venue">3D-карта площадки</a>
+            <a className="button ghost" href="#teams">Командообразование</a>
           </motion.div>
           <div className="hero-stats" aria-label="Ключевые возможности">
             <span><Activity /> Live UI</span>

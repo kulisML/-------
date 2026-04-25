@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
+import { experienceRouter } from "./routes/experience.js";
 import { participantsRouter } from "./routes/participants.js";
 
 const app = express();
@@ -22,6 +23,7 @@ app.get("/api/health", (_request, response) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api", experienceRouter);
 app.use("/api/participants", participantsRouter);
 
 app.listen(port, () => {

@@ -38,3 +38,35 @@ export type AdminSummary = {
     participants: number;
   }>;
 };
+
+export type VenueZone = {
+  id: string;
+  name: string;
+  category: "service" | "work" | "stage" | "food" | "rest";
+  color: string;
+  position: [number, number, number];
+  size: [number, number, number];
+  description: string;
+  capacity: string;
+  hours: string;
+};
+
+export type TeamNode = {
+  id: string;
+  name: string;
+  description: string;
+  stack: string[];
+  needed: string[];
+  members: Array<{ name: string; role: string; university: string; skills: string[] }>;
+  capacity: number;
+  inviteCode: string;
+};
+
+export type SoloParticipant = {
+  name: string;
+  university: string;
+  role: string;
+  skills: string[];
+  level: string;
+  bio: string;
+};

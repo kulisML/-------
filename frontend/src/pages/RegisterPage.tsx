@@ -1,20 +1,25 @@
 import { FormEvent, useState } from "react";
 import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import { registerParticipant } from "../lib/api";
+import { consumeIntent } from "../lib/intents";
 import type { RegistrationPayload } from "../lib/types";
 
-const initialForm: RegistrationPayload = {
-  fullName: "",
-  email: "",
-  organization: "",
-  role: "",
-  skills: "",
-  teamMode: "create",
-  teamName: ""
-};
+function getInitialForm(): RegistrationPayload {
+  const mode = consumeIntent("kodplus:registerMode");
+  const teamName = consumeIntent("kodplus:teamName") ?? "";
+  return {
+    fullName: "",
+    email: "",
+    organization: "",
+    role: "",
+    skills: "",
+    teamMode: mode === "join" || mode === "solo" ? mode : "create",
+    teamName
+  };
+}
 
 export function RegisterPage() {
-  const [form, setForm] = useState<RegistrationPayload>(initialForm);
+  const [form, setForm] = useState<RegistrationPayload>(() => getInitialForm());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<{ fullName: string; teamName: string | null; lookingForTeam: boolean } | null>(null);
@@ -27,7 +32,7 @@ export function RegisterPage() {
       const payload = { ...form, teamName: form.teamMode === "solo" ? undefined : form.teamName };
       const result = await registerParticipant(payload);
       setSuccess(result);
-      setForm(initialForm);
+      setForm(getInitialForm());
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось отправить заявку");
     } finally {

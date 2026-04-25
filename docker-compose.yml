@@ -1,3 +1,5 @@
+name: kod-plus-2027
+
 services:
   database:
     image: postgres:16-alpine

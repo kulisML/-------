@@ -1,95 +1,172 @@
 # KOD+ 2027 Infra Arena
 
-React + Three.js хакатон-платформа с вау-лендингом, регистрацией участников, командами, турнирной таблицей, админ-панелью, PostgreSQL, Docker Compose и Nginx.
+React + Three.js платформа для хакатона КОД+ 2027. В проекте есть анимированный лендинг, карта площадки, командообразование, регистрация, список участников, турнирная таблица, личный кабинет, чат-помощник, админка, API, PostgreSQL и Docker/Nginx.
 
-## Local Development
+## Что внутри
+
+- `frontend/` - React-приложение с Three.js и UI
+- `backend/` - Express API, Prisma и бизнес-логика
+- `docker-compose.yml` - локальный стенд из фронта, бэка, БД и Nginx
+- `nginx/` - reverse proxy конфиг
+- `docs/` - спецификация и план реализации
+
+## Главные экраны
+
+- `/` - лендинг
+- `/#register` - регистрация участника
+- `/#venue` - 3D-карта площадки
+- `/#teams` - командообразование
+- `/#participants` - список участников
+- `/#tournament` - турнирная таблица
+- `/#profile` - личный кабинет
+- `/#admin` - админ-панель
+
+## Быстрый запуск
+
+### Локально
+
+1. Установи зависимости:
 
 ```bash
 npm install
-npm run dev
 ```
 
-Frontend: http://localhost:5173  
-Backend: http://localhost:4000  
-Admin: http://localhost:5173/#admin
+2. Запусти backend:
 
-Admin demo credentials:
-
-```text
-login: admin
-password: kodplus2027
+```bash
+npm run dev --workspace backend
 ```
 
-## Docker Demo
+3. В другом окне запусти frontend:
+
+```bash
+npm run dev --workspace frontend
+```
+
+4. Открой:
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:4000`
+
+### Через Docker
+
+1. Собери и подними весь стенд:
 
 ```bash
 npm run docker:up
 ```
 
-Site: http://localhost:8080
+2. Открой сайт:
 
-## Demo Routes
+```bash
+http://localhost:8080
+```
 
-- `/` landing
-- `/#register` registration
-- `/#participants` participants
-- `/#tournament` tournament table
-- `/#admin` organizer dashboard
+3. Останови стенд:
 
-## Requirements Covered
+```bash
+npm run docker:down
+```
 
-- Лендинг KOD+ 2027
-- Адаптивный дизайн
-- React + Three.js animated hero
-- Регистрация без перезагрузки через Fetch API
-- PostgreSQL storage
-- Участники и команды
-- Турнирная таблица
-- Админ-панель
-- Admin login/password через environment variables
-- Docker Compose startup
-- Nginx reverse proxy
-- Nginx directory listing disabled and server tokens hidden
-- LAN access by IP
-- Hostname access through hosts file
-- VirtualBox deployment notes
+## Админ-доступ для демо
 
-## Network Checks
+- Логин: `admin`
+- Пароль: `kodplus2027`
 
-Windows host:
+Эти значения лежат в `docker-compose.yml` и могут быть переопределены через `ADMIN_LOGIN` и `ADMIN_PASSWORD`.
+
+## Структура проекта
+
+### Frontend
+
+- `frontend/src/main.tsx` - вход React
+- `frontend/src/App.tsx` - hash-routing
+- `frontend/src/pages/` - все экраны
+- `frontend/src/components/` - Three.js сцены и чат
+- `frontend/src/lib/` - API-клиент и утилиты
+- `frontend/src/styles.css` - общие стили и адаптив
+
+### Backend
+
+- `backend/src/server.ts` - запуск Express
+- `backend/src/routes/` - API-роуты
+- `backend/src/services/` - бизнес-логика
+- `backend/src/validation.ts` - Zod-схемы
+- `backend/prisma/schema.prisma` - схема БД
+
+## База данных
+
+Используется PostgreSQL. Данные участников и команд сохраняются в volume `postgres-data`, поэтому после перезапуска Docker они не теряются.
+
+## Проверка Docker
+
+Если нужно быстро проверить, что всё собралось:
+
+```bash
+docker compose config
+docker compose build
+```
+
+Если сборка проходит, значит конфиги синтаксически и по зависимостям согласованы.
+
+## VM и сеть
+
+### Вариант 1. Локально на хосте
+
+Открывай:
 
 ```text
 http://localhost:8080
 ```
 
-Other device on the same LAN:
+### Вариант 2. Доступ с другого устройства в одной сети
+
+Открой IP хоста:
 
 ```text
 http://<HOST_IP>:8080
 ```
 
-Hostname bonus:
+### Вариант 3. Hostname через hosts-файл
+
+Добавь на клиентской машине:
 
 ```text
 <HOST_IP> kodplus.local
 ```
 
-Add this line to the client machine hosts file, then open:
+Потом открой:
 
 ```text
 http://kodplus.local:8080
 ```
 
-VirtualBox:
+### Вариант 4. VirtualBox
 
-- Bridged Adapter: open `http://<VM_IP>:8080` from the host or another LAN device.
-- NAT: add forwarded port Host `8080` to Guest `8080`.
+- Bridged Adapter - виртуалка получает адрес в локальной сети, сайт открывается по `http://<VM_IP>:8080`
+- NAT + Port Forwarding - пробрось порт `8080` хоста на `8080` гостя
 
-Persistence check:
+## Что должно работать
+
+- отправка регистрации без перезагрузки страницы
+- список участников из backend
+- админка с логином и статусами
+- карта площадки и командообразование
+- маршрут к зоне на карте
+- копирование invite-кода команды
+- личный кабинет
+- чат-помощник
+
+## Если что-то не поднимается
+
+1. Проверь, что запущен Docker Desktop
+2. Проверь, что занятые порты `4000`, `5173`, `8080`, `5432` свободны
+3. Запусти:
 
 ```bash
-docker compose up -d --build
-docker compose restart
+docker compose down
+docker compose up --build
 ```
 
-After restart, registered participants remain visible because PostgreSQL uses the `postgres-data` volume.
+4. Если backend не видит БД, проверь `DATABASE_URL` в `docker-compose.yml`
+
