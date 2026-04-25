@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ParticipantStatus {
+  pending
+  approved
+  rejected
+}
+
+model Team {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  createdAt    DateTime      @default(now())
+  participants Participant[]
+}
+
+model Participant {
+  id             String            @id @default(cuid())
+  fullName       String
+  email          String            @unique
+  organization   String
+  role           String
+  skills         String
+  lookingForTeam Boolean           @default(false)
+  status         ParticipantStatus @default(pending)
+  createdAt      DateTime          @default(now())
+  teamId         String?
+  team           Team?             @relation(fields: [teamId], references: [id])
+}

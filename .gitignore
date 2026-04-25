@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+coverage
+.vite
+*.log
+backend/prisma/dev.db
+frontend/test-results
+frontend/playwright-report
